@@ -13,7 +13,12 @@ use p256::{
     EncodedPoint,
 };
 use rand::rngs::OsRng;
-use yubikey::{certificate::PublicKeyInfo, Certificate};
+use x509_cert::{
+    der::oid::db::rfc5912::{ID_EC_PUBLIC_KEY, SECP_256_R_1},
+    spki::SubjectPublicKeyInfoRef,
+};
+use x509_parser::public_key::PublicKey;
+use yubikey::Certificate;
 
 use super::{stanza_tag, YubiKeyKemPrivateKey};
 use crate::{
@@ -89,9 +94,13 @@ impl Recipient {
         Self::from_spki(cert.subject_pki())
     }
 
-    pub(crate) fn from_spki(spki: &PublicKeyInfo) -> Option<Self> {
-        let encoded = match spki {
-            PublicKeyInfo::EcP256(pubkey) => Some(pubkey),
+    pub(crate) fn from_spki(spki: SubjectPublicKeyInfoRef) -> Option<Self> {
+        let encoded = match spki.algorithm.oids() {
+            Ok((algo, Some(curve))) if algo == ID_EC_PUBLIC_KEY && curve == SECP_256_R_1 => {
+                PublicKey::try_from(*spki).ok()
+            }
+            // OID_KEY_TYPE_EC_PUBLIC_KEY,
+            // PublicKeyInfo::EcP256(pubkey) => Some(pubkey),
             _ => None,
         }?;
 

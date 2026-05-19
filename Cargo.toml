@@ -40,8 +40,10 @@ rand = "0.8"
 sha2 = "0.10"
 which = "5"
 x509 = "0.2"
+x509-cert = { version = "0.3.0-rc.4", features = [ "builder", "hazmat"]}
 x509-parser = "0.14"
-yubikey = { version = "=0.8.0-pre.0", features = ["untested"] }
+yubikey = { version = "=0.9.0-pre.0", features = ["untested"] }
+# yubikey = { version = "=0.8.0", features = ["untested"] }
 
 # Translations
 i18n-embed = { version = "0.15", features = ["desktop-requester", "fluent-system"] }
